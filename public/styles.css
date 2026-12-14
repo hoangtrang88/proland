@@ -84,6 +84,12 @@ h1 {
   color: #58665d;
 }
 
+.notice:empty,
+.property-grid:empty,
+.property-detail:empty {
+  display: none;
+}
+
 .listing-controls {
   display: grid;
   grid-template-columns: minmax(220px, 2fr) repeat(2, minmax(160px, 1fr));

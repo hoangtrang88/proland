@@ -11,7 +11,7 @@ WORKDIR /app
 
 RUN useradd --system --uid 10001 appuser
 COPY --from=builder /app/target/release/proland ./proland
-COPY data/properties ./data/properties
+COPY data/properties/*.json ./data/properties/
 COPY public ./public
 
 ENV PORT=10000

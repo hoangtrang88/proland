@@ -7,6 +7,7 @@ const typeFilter = document.querySelector("#property-type");
 const statusFilter = document.querySelector("#property-status");
 const form = document.querySelector("#contact-form");
 const formMessage = document.querySelector("#form-message");
+const pageIntro = document.querySelector(".intro");
 let allProperties = [];
 let dataWarning = "";
 
@@ -200,7 +201,9 @@ async function renderPage() {
         return;
       }
       pageMessage.textContent = dataWarning;
-      renderDetail(await propertyResponse.json());
+      const property = await propertyResponse.json();
+      pageIntro.hidden = true;
+      renderDetail(property);
       propertyList.hidden = true;
       listingControls.hidden = true;
       return;
