@@ -85,12 +85,26 @@ function renderDetail(property) {
   }
   copy.append(makeElement("p", "card-meta", facts.join(" · ")));
   copy.append(makeElement("p", "price", formatPrice(property.price_vnd)));
+  if (
+    property.type === "land"
+    && property.price_vnd !== null
+    && property.land_area_m2 > 0
+  ) {
+    const unitPrice = Math.round(property.price_vnd / property.land_area_m2);
+    copy.append(makeElement("p", "card-meta", `Đơn giá tham khảo: ${formatPrice(unitPrice)}/m²`));
+  }
   copy.append(makeElement("p", "", property.description));
+  if (property.legal_summary) {
+    copy.append(makeElement("p", "card-meta", `Thông tin pháp lý: ${property.legal_summary}`));
+  }
 
   const detailFields = property.type === "land"
     ? [
         ["frontage_m", "Mặt tiền", " m"],
         ["depth_m", "Chiều sâu", " m"],
+        ["road_width_m", "Đường vào", " m"],
+        ["residential_area_m2", "Diện tích đất ở", " m²"],
+        ["orientation", "Hướng", ""],
       ]
     : [
         ["floors", "Số tầng", ""],
@@ -104,7 +118,7 @@ function renderDetail(property) {
 
   for (const [field, label, unit] of detailFields) {
     const value = detailValues?.[field];
-    if (typeof value !== "number") continue;
+    if (typeof value !== "number" && typeof value !== "string") continue;
     const entry = makeElement("div");
     entry.append(makeElement("dt", "", label));
     entry.append(makeElement("dd", "", `${value}${unit}`));
@@ -112,6 +126,19 @@ function renderDetail(property) {
   }
 
   if (specifications.childElementCount > 0) copy.append(specifications);
+
+  const nearbyPlaces = property.type === "land" ? property.land_details?.nearby_places ?? [] : [];
+  if (nearbyPlaces.length > 0) {
+    copy.append(makeElement("h2", "", "Tiện ích lân cận"));
+    const nearbyList = makeElement("ul");
+    nearbyPlaces.forEach((place) => {
+      const distance = typeof place.distance_km === "number"
+        ? ` · khoảng ${new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 }).format(place.distance_km)} km`
+        : "";
+      nearbyList.append(makeElement("li", "", `${place.name}${distance}`));
+    });
+    copy.append(nearbyList);
+  }
 
   if (property.highlights.length > 0) {
     const list = makeElement("ul");

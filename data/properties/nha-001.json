@@ -1,0 +1,24 @@
+{
+  "id": "nha-bau-bang-001",
+  "title": "Nhà thô Bàu Bàng 90m2, 2 tầng, giá 3.2 tỷ",
+  "type": "house",
+  "status": "draft",
+  "is_sample": false,
+  "price_vnd": 3200000000,
+  "land_area_m2": 90,
+  "location": {
+    "public_label": "Khu vực minh họa, tỉnh/thành phố mẫu",
+    "map_url": null
+  },
+  "description": "Đất 80m2, nhà thô 3 tầng 70m2, diện tích sàn 219.1m2. Nhà đẹp, xây chắc chắn, giám sát kỹ lưỡng.",
+  "highlights": [],
+  "house_details": {
+    "floors": 3,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "construction_area_m2": 70,
+    "total_floor_area_m2": 219.1m2
+  },
+  "legal_summary": null,
+  "images": []
+}

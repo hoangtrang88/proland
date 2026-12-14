@@ -43,7 +43,9 @@ Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc 
 - `price_vnd`: giá bằng đồng Việt Nam; dùng `null` nếu chưa công bố giá, không dùng số 0 để biểu thị chưa biết.
 - `land_area_m2`: diện tích thửa đất. Với nhà ở, đây là diện tích thửa; diện tích sàn ghi riêng trong `house_details`.
 - `location.public_label`: khu vực ở mức được phép công khai. `map_url` để `null` cho tới khi chủ sở hữu xác nhận có thể chia sẻ vị trí ghim.
-- `land_details` / `house_details`: thông số có liên quan, chỉ điền dữ kiện đã xác minh. `legal_summary` ở cấp tin chỉ dùng thông tin pháp lý ngắn gọn, có căn cứ và được phép công khai; không ghi số giấy chứng nhận, thông tin chủ sở hữu hoặc lịch sử giao dịch.
+- `land_details`: ngoài `frontage_m` và `depth_m`, có thể khai báo `road_width_m`, `residential_area_m2`, `orientation` và `nearby_places` (mỗi tiện ích có `name`, `distance_km`). Chỉ ghi số liệu đã xác minh; diện tích đất ở không được lớn hơn tổng diện tích thửa. Đơn giá/m² được giao diện tính từ giá và diện tích, không cần lưu lặp.
+- `house_details`: thông số riêng của nhà, như số tầng, phòng ngủ, phòng tắm và diện tích sàn; chỉ điền dữ kiện đã xác minh.
+- `legal_summary`: thông tin pháp lý ngắn gọn, có căn cứ và được phép công khai; không ghi số giấy chứng nhận, thông tin chủ sở hữu hoặc lịch sử giao dịch.
 - `images`: danh sách ảnh đã duyệt, mỗi ảnh có `src`, `alt` và cờ `cover`. Không đưa giấy tờ pháp lý hoặc bản đồ nội bộ vào đây.
 
 ## Cách tạo tin thật
@@ -54,7 +56,7 @@ Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc 
    Copy-Item data/properties/nha-mau-001.json data/properties/nha-001.json
    ```
 
-2. Thay **toàn bộ** dữ liệu giả trong file mới bằng thông tin đã kiểm chứng và được phép công khai: mã tin duy nhất, tiêu đề, loại, trạng thái, giá VND hoặc `null`, diện tích thửa, khu vực công khai, mô tả, điểm nổi bật và chi tiết đúng loại tài sản. Không giữ lại dữ liệu minh họa. Khi chưa xác minh hoặc chưa được phép công khai, để `status: "draft"` và không đoán.
+2. Thay **toàn bộ** dữ liệu giả trong file mới bằng thông tin đã kiểm chứng và được phép công khai: mã tin duy nhất, tiêu đề, loại, trạng thái, giá VND hoặc `null`, diện tích thửa, khu vực công khai, mô tả, điểm nổi bật và chi tiết đúng loại tài sản. Với đất, có thể ghi hướng, mặt tiền, đường vào, diện tích đất ở và tiện ích lân cận cùng khoảng cách đã kiểm chứng. Không giữ lại dữ liệu minh họa. Khi chưa xác minh hoặc chưa được phép công khai, để `status: "draft"` và không đoán.
 3. Chỉ sau khi kiểm chứng nội dung và quyền công khai, đặt `is_sample` thành `false` và `status` thành `available`, `reserved` hoặc `sold`. Giữ nguyên đủ các trường theo cấu trúc mẫu; diện tích thửa phải là số dương, khu vực và mô tả không được để trống.
 4. Chọn ảnh quảng cáo được phép sử dụng. Kiểm tra ảnh không chứa người/biển số/địa chỉ/giấy tờ không cần thiết, chữ tọa độ dán trên ảnh hoặc metadata định vị (EXIF). Xóa metadata định vị và che/cắt thông tin nhạy cảm trước khi đưa ảnh đã duyệt vào `public/images/<id>/`.
 5. Thêm đường dẫn ảnh `/images/<id>/<tên-ảnh>` và `alt` mô tả nội dung. Đặt `cover: true` cho duy nhất ảnh bìa nếu có. Không thêm URL bên ngoài hoặc ảnh từ thư mục tư liệu nội bộ.

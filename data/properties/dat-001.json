@@ -1,0 +1,21 @@
+{
+  "id": "dat-long-thanh-001",
+  "title": "Đất Long Thành 156m2, thổ cư 100%, giá 1.7 tỷ",
+  "type": "land",
+  "status": "draft",
+  "is_sample": false,
+  "price_vnd": 1700000000,
+  "land_area_m2": 156,
+  "location": {
+    "public_label": "Gần Khu công nghiệp Long Đức, tỉnh Đồng Nai",
+    "map_url": null
+  },
+  "description": "Ngân hàng đã thẩm định, sổ hồng riêng, thổ cư 100%, xây dựng tự do. Đất đẹp, bằng phẳng, vuông vức, thích hợp xây nhà ở hoặc đầu tư.",
+  "highlights": [],
+  "land_details": {
+    "frontage_m": 6,
+    "depth_m": 26
+  },
+  "legal_summary": null,
+  "images": [dat-001/Đất_Long_Thành.jpg, dat-001/Đi_từ_KCN_Long_Đức.jpg, dat-001/Ho_Loc_An.png]
+}

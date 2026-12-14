@@ -129,6 +129,6 @@ Nếu `docker build` lỗi, đọc dòng lỗi đầu tiên có nhãn `ERROR` v�
 - `GET /api/properties/{id}` trả chi tiết tin đã công khai.
 - JSON lỗi, thiếu trường bắt buộc, mã tin sai định dạng hoặc trùng mã bị bỏ qua; danh sách vẫn hoạt động và giao diện báo có dữ liệu cần kiểm tra.
 - `POST /api/contact` kiểm tra đầu vào cơ bản nhưng trả `503` cho tới khi tích hợp lưu vào Supabase. Form không báo thành công giả và không lưu thông tin.
-- Hai JSON trong `data/properties/` là ví dụ nháp, được kiểm thử để xác nhận loader đọc được nhưng không xuất hiện công khai. Chưa có dữ liệu bất động sản thật hoặc kênh liên lạc thật.
+- Tin mẫu/nháp trong `data/properties/` không xuất hiện công khai; unit test dùng fixture hư cấu riêng, không đọc dữ liệu tin người dùng. Chưa có kênh liên lạc thật.
 
 Hướng dẫn triển khai Render/Supabase và các giới hạn của gói miễn phí ở [plan/06-trien-khai-render-supabase.md](plan/06-trien-khai-render-supabase.md). Quy tắc nhập listing ở [data/README.md](data/README.md).

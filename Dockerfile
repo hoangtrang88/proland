@@ -3,7 +3,6 @@ WORKDIR /app
 
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
-COPY data/properties ./data/properties
 RUN rustup component add rustfmt
 RUN cargo fmt --check && cargo test --locked && cargo build --release --locked
 

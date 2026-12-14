@@ -31,7 +31,7 @@ struct Property {
     location: PropertyLocation,
     description: String,
     highlights: Vec<String>,
-    land_details: Option<Value>,
+    land_details: Option<LandDetails>,
     house_details: Option<Value>,
     legal_summary: Option<String>,
     images: Vec<PropertyImage>,
@@ -49,6 +49,48 @@ struct PropertyImage {
     alt: String,
     #[serde(default)]
     cover: bool,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct LandDetails {
+    frontage_m: Option<f64>,
+    depth_m: Option<f64>,
+    road_width_m: Option<f64>,
+    residential_area_m2: Option<f64>,
+    orientation: Option<String>,
+    #[serde(default)]
+    nearby_places: Vec<NearbyPlace>,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+struct NearbyPlace {
+    name: String,
+    distance_km: Option<f64>,
+}
+
+impl LandDetails {
+    fn is_valid(&self, total_area_m2: f64) -> bool {
+        let is_positive =
+            |value: Option<f64>| value.map_or(true, |number| number.is_finite() && number > 0.0);
+        let residential_area_is_valid = self.residential_area_m2.map_or(true, |area| {
+            area.is_finite() && area > 0.0 && area <= total_area_m2
+        });
+
+        is_positive(self.frontage_m)
+            && is_positive(self.depth_m)
+            && is_positive(self.road_width_m)
+            && residential_area_is_valid
+            && self
+                .orientation
+                .as_deref()
+                .map_or(true, |orientation| !orientation.trim().is_empty())
+            && self.nearby_places.iter().all(|place| {
+                !place.name.trim().is_empty()
+                    && place
+                        .distance_km
+                        .map_or(true, |distance| distance.is_finite() && distance >= 0.0)
+            })
+    }
 }
 
 impl Property {
@@ -88,11 +130,15 @@ impl Property {
                 self.status.as_str(),
                 "draft" | "available" | "reserved" | "sold"
             )
+            && self.price_vnd.map_or(true, |price| price > 0)
             && self
                 .land_area_m2
                 .is_some_and(|area| area.is_finite() && area > 0.0)
             && !self.location.public_label.trim().is_empty()
             && !self.description.trim().is_empty()
+            && self.land_details.as_ref().map_or(true, |details| {
+                details.is_valid(self.land_area_m2.unwrap_or_default())
+            })
             && valid_images
             && self.images.iter().filter(|image| image.cover).count() <= 1
     }
@@ -259,6 +305,16 @@ mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    fn temporary_property_directory() -> std::path::PathBuf {
+        let unique = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let directory = env::temp_dir().join(format!("proland-test-{unique}"));
+        fs::create_dir_all(&directory).unwrap();
+        directory
+    }
+
     fn property(status: &str, is_sample: bool) -> Property {
         Property {
             id: "test-property".to_owned(),
@@ -300,25 +356,60 @@ mod tests {
     }
 
     #[test]
-    fn loads_both_sample_json_files_without_publishing_them() {
-        let loaded =
-            load_properties(Path::new("data/properties"), Path::new("public/images")).unwrap();
+    fn loads_sample_fixtures_without_publishing_them() {
+        let directory = temporary_property_directory();
+        fs::write(
+            directory.join("sample-land.json"),
+            r#"{
+                "id":"sample-land","title":"Mẫu lô đất","type":"land",
+                "status":"draft","is_sample":true,"price_vnd":null,
+                "land_area_m2":100,"location":{"public_label":"Khu vực mẫu","map_url":null},
+                "description":"Dữ liệu hư cấu.","highlights":[],
+                "land_details":{
+                    "frontage_m":5,"depth_m":20,"road_width_m":6,
+                    "residential_area_m2":80,"orientation":"Đông Bắc",
+                    "nearby_places":[{"name":"Trường học mẫu","distance_km":1.2}]
+                },
+                "images":[]
+            }"#,
+        )
+        .unwrap();
+        fs::write(
+            directory.join("sample-house.json"),
+            r#"{
+                "id":"sample-house","title":"Mẫu nhà","type":"house",
+                "status":"draft","is_sample":true,"price_vnd":null,
+                "land_area_m2":80,"location":{"public_label":"Khu vực mẫu","map_url":null},
+                "description":"Dữ liệu hư cấu.","highlights":[],"house_details":null,
+                "images":[]
+            }"#,
+        )
+        .unwrap();
+
+        let loaded = load_properties(&directory, Path::new("public/images")).unwrap();
+        fs::remove_dir_all(&directory).unwrap();
 
         assert_eq!(loaded.properties.len(), 2);
         assert!(!loaded.has_issues);
         assert!(loaded.properties.iter().all(|property| {
             property.is_sample && property.status == "draft" && !property.is_public()
         }));
+        let land_details = loaded
+            .properties
+            .iter()
+            .find(|property| property.id == "sample-land")
+            .unwrap()
+            .land_details
+            .as_ref()
+            .unwrap();
+        assert_eq!(land_details.road_width_m, Some(6.0));
+        assert_eq!(land_details.residential_area_m2, Some(80.0));
+        assert_eq!(land_details.nearby_places.len(), 1);
     }
 
     #[test]
     fn skips_invalid_json_and_duplicate_ids() {
-        let unique = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_nanos();
-        let directory = env::temp_dir().join(format!("proland-test-{unique}"));
-        fs::create_dir_all(&directory).unwrap();
+        let directory = temporary_property_directory();
         let valid_json = r#"{
             "id":"valid-home","title":"Nhà đã xác minh","type":"house",
             "status":"available","is_sample":false,"price_vnd":null,
@@ -329,6 +420,17 @@ mod tests {
         fs::write(directory.join("valid.json"), valid_json).unwrap();
         fs::write(directory.join("invalid.json"), "{").unwrap();
         fs::write(directory.join("duplicate.json"), valid_json).unwrap();
+        fs::write(
+            directory.join("invalid-area.json"),
+            r#"{
+                "id":"invalid-area","title":"Lô đất sai diện tích","type":"land",
+                "status":"available","is_sample":false,"price_vnd":null,
+                "land_area_m2":80,"location":{"public_label":"Khu vực","map_url":null},
+                "description":"Mô tả","highlights":[],
+                "land_details":{"residential_area_m2":81},"images":[]
+            }"#,
+        )
+        .unwrap();
 
         let loaded = load_properties(&directory, Path::new("public/images")).unwrap();
         fs::remove_dir_all(&directory).unwrap();
