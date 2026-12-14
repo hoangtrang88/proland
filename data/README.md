@@ -29,7 +29,7 @@ docs/
   data-samples/    # Tư liệu nguồn nội bộ, không đưa vào website/Git
 ```
 
-Mỗi bất động sản có một JSON trong `data/properties/`. Ảnh dùng đường dẫn web như `/images/<id>/cover.webp`, không dùng đường dẫn ổ đĩa Windows. `images` được để rỗng trong mẫu để tránh ảnh chưa duyệt bị đăng nhầm.
+Mỗi bất động sản có một JSON trực tiếp trong `data/properties/`. Không đặt ảnh trong thư mục con của `data/properties/`: Docker chỉ đóng gói JSON ở cấp này và bỏ qua thư mục con. Ảnh đã duyệt phải đặt trong `public/images/<id>/`, dùng đường dẫn web như `/images/<id>/cover.webp` trong JSON, không dùng đường dẫn ổ đĩa Windows. `images` được để rỗng trong mẫu để tránh ảnh chưa duyệt bị đăng nhầm.
 
 Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc dữ liệu từ `docs/data-samples/`. JSON sai cấu trúc, thiếu trường bắt buộc, có mã tin sai định dạng hoặc trùng mã sẽ bị bỏ qua. Ảnh trong JSON phải có đường dẫn `/images/<id>/...`, trỏ tới file tồn tại trong `public/images/<id>/` và có văn bản `alt`.
 

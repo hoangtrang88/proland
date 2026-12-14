@@ -17,5 +17,5 @@
     "depth_m": 26
   },
   "legal_summary": null,
-  "images": [dat-001/Đất_Long_Thành.jpg, dat-001/Đi_từ_KCN_Long_Đức.jpg, dat-001/Ho_Loc_An.png]
+  "images": ["dat-001/Đất_Long_Thành.jpg", "dat-001/Đi_từ_KCN_Long_Đức.jpg", "dat-001/Ho_Loc_An.png"]
 }
