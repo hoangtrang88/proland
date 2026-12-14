@@ -1,0 +1,37 @@
+{
+  "id": "dat-vi-du",
+  "title": "DỮ LIỆU GIẢ - Lô đất minh họa",
+  "type": "land",
+  "status": "draft",
+  "is_sample": true,
+  "price_vnd": 1480000000,
+  "land_area_m2": 137.5,
+  "location": {
+    "public_label": "Khu vực minh họa, tỉnh/thành phố mẫu",
+    "map_url": null
+  },
+  "description": "Dữ liệu hư cấu để minh họa cấu trúc. Hãy thay bằng thông tin đã xác minh và được phép công khai.",
+  "highlights": [
+    "Điểm nổi bật minh họa thứ nhất",
+    "Điểm nổi bật minh họa thứ hai"
+  ],
+  "land_details": {
+    "frontage_m": 6.5,
+    "depth_m": 21.2,
+    "road_width_m": 5.2,
+    "residential_area_m2": 90,
+    "orientation": "Tây Nam",
+    "nearby_places": [
+      {
+        "name": "Công viên minh họa",
+        "distance_km": 0.8
+      },
+      {
+        "name": "Trung tâm thương mại minh họa",
+        "distance_km": 2.4
+      }
+    ]
+  },
+  "legal_summary": null,
+  "images": []
+}

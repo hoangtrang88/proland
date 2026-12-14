@@ -1,5 +1,5 @@
 {
-  "id": "nha-bau-bang-001",
+  "id": "nha-001",
   "title": "Nhà thô Bàu Bàng 90m2, 2 tầng, giá 3.2 tỷ",
   "type": "house",
   "status": "draft",
@@ -17,8 +17,29 @@
     "bedrooms": 4,
     "bathrooms": 2,
     "construction_area_m2": 70,
-    "total_floor_area_m2": 219.1m2
+    "total_floor_area_m2": 219.1
   },
   "legal_summary": null,
-  "images": ["nha-001/LK3-14_MT.jpg", "nha-001/LK3014-Gần_cổng.jpg", "nha-001/San_Da_Bong.jpg", "nha-001/San_Tennis.jpg"]
+  "images": [
+    {
+      "src": "/images/nha-001/LK3-14_MT.jpg",
+      "alt": "Mặt tiền nhà phố",
+      "cover": true
+    },
+    {
+      "src": "/images/nha-001/LK3014-Gần_cổng.jpg",
+      "alt": "Đường nội khu gần bất động sản",
+      "cover": false
+    },
+    {
+      "src": "/images/nha-001/San_Da_Bong.jpg",
+      "alt": "Sân bóng gần khu nhà",
+      "cover": false
+    },
+    {
+      "src": "/images/nha-001/San_Tennis.jpg",
+      "alt": "Sân tennis gần khu nhà",
+      "cover": false
+    }
+  ]
 }

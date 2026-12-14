@@ -1,5 +1,5 @@
 {
-  "id": "dat-long-thanh-001",
+  "id": "dat-001",
   "title": "Đất Long Thành 156m2, thổ cư 100%, giá 1.7 tỷ",
   "type": "land",
   "status": "draft",
@@ -17,5 +17,21 @@
     "depth_m": 26
   },
   "legal_summary": null,
-  "images": ["dat-001/Đất_Long_Thành.jpg", "dat-001/Đi_từ_KCN_Long_Đức.jpg", "dat-001/Ho_Loc_An.png"]
+  "images": [
+    {
+      "src": "/images/dat-001/Đất_Long_Thành.jpg",
+      "alt": "Ảnh sơ đồ khu đất và đường tiếp cận",
+      "cover": true
+    },
+    {
+      "src": "/images/dat-001/Đi_từ_KCN_Long_Đức.jpg",
+      "alt": "Ảnh tuyến đường và khu vực xung quanh bất động sản",
+      "cover": false
+    },
+    {
+      "src": "/images/dat-001/Ho_Loc_An.png",
+      "alt": "Bản đồ khu vực tham khảo quanh bất động sản",
+      "cover": false
+    }
+  ]
 }
