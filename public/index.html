@@ -22,6 +22,29 @@
       </section>
 
       <p id="page-message" class="notice" role="status" aria-live="polite"></p>
+      <section id="listing-controls" class="listing-controls" aria-label="Tìm và lọc tin">
+        <label>
+          Tìm tin
+          <input id="property-search" type="search" placeholder="Tên tin hoặc khu vực">
+        </label>
+        <label>
+          Loại bất động sản
+          <select id="property-type">
+            <option value="">Tất cả loại</option>
+            <option value="land">Đất</option>
+            <option value="house">Nhà</option>
+          </select>
+        </label>
+        <label>
+          Trạng thái
+          <select id="property-status">
+            <option value="">Tất cả trạng thái</option>
+            <option value="available">Còn bán</option>
+            <option value="reserved">Đang giữ chỗ</option>
+            <option value="sold">Đã bán</option>
+          </select>
+        </label>
+      </section>
       <section id="property-list" class="property-grid" aria-label="Danh sách bất động sản"></section>
       <section id="property-detail" class="property-detail" aria-live="polite"></section>
 
@@ -64,7 +87,7 @@
     </main>
 
     <footer>
-      <p>ProLand · Nội dung mẫu chưa phải là thông tin chào bán.</p>
+      <p>ProLand · Thông tin được cung cấp để tham khảo.</p>
     </footer>
   </body>
 </html>

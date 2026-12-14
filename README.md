@@ -7,6 +7,7 @@ Website giới thiệu nhà và đất. Nội dung listing đọc từ JSON tron
 - **Rust + Axum:** một server phục vụ frontend, API danh sách/chi tiết và endpoint biểu mẫu.
 - **HTML/CSS/JavaScript thuần:** không cần Node.js hay bước build frontend.
 - **JSON:** là nguồn dữ liệu listing; tin `draft` và `is_sample: true` bị loại khỏi API công khai.
+- **Giao diện:** có danh sách, trang chi tiết, tìm theo tiêu đề/khu vực và lọc loại/trạng thái; hiển thị giá, diện tích và ảnh đã duyệt.
 - **Docker:** cùng image có thể chạy trên Render hoặc máy chủ tự thuê.
 
 Các file chính:
@@ -65,7 +66,7 @@ docker build -t proland .
 docker run --rm --name proland-local -p 8080:10000 -e PORT=10000 proland
 ```
 
-Nếu container tên `proland-local` vẫn còn chạy từ lần trước, dừng nó trước bằng `docker stop proland-local`. Không cần tạo volume; bản khung này không lưu dữ liệu bền vững vào Docker volume. `docker build` tự chạy `cargo fmt --check`, 3 Rust unit tests và release build trong builder image.
+Nếu container tên `proland-local` vẫn còn chạy từ lần trước, dừng nó trước bằng `docker stop proland-local`. Không cần tạo volume; bản khung này không lưu dữ liệu bền vững vào Docker volume. `docker build` tự chạy `cargo fmt --check`, 5 Rust unit tests và release build trong builder image.
 
 Để chạy nền thay vì giữ cửa sổ terminal:
 
@@ -126,7 +127,8 @@ Nếu `docker build` lỗi, đọc dòng lỗi đầu tiên có nhãn `ERROR` v�
 
 - `GET /api/properties` trả về tin đã công khai.
 - `GET /api/properties/{id}` trả chi tiết tin đã công khai.
+- JSON lỗi, thiếu trường bắt buộc, mã tin sai định dạng hoặc trùng mã bị bỏ qua; danh sách vẫn hoạt động và giao diện báo có dữ liệu cần kiểm tra.
 - `POST /api/contact` kiểm tra đầu vào cơ bản nhưng trả `503` cho tới khi tích hợp lưu vào Supabase. Form không báo thành công giả và không lưu thông tin.
-- Chưa có dữ liệu bất động sản thật hoặc kênh liên lạc thật; hai file JSON hiện có chỉ là ví dụ nháp.
+- Hai JSON trong `data/properties/` là ví dụ nháp, được kiểm thử để xác nhận loader đọc được nhưng không xuất hiện công khai. Chưa có dữ liệu bất động sản thật hoặc kênh liên lạc thật.
 
 Hướng dẫn triển khai Render/Supabase và các giới hạn của gói miễn phí ở [plan/06-trien-khai-render-supabase.md](plan/06-trien-khai-render-supabase.md). Quy tắc nhập listing ở [data/README.md](data/README.md).

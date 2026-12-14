@@ -31,6 +31,8 @@ docs/
 
 Mỗi bất động sản có một JSON trong `data/properties/`. Ảnh dùng đường dẫn web như `/images/dat-mau-001/cover.webp`, không dùng đường dẫn ổ đĩa Windows. `images` được để rỗng trong JSON mẫu để tránh ảnh chưa duyệt bị đăng nhầm.
 
+Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc dữ liệu từ `docs/data-samples/`. JSON sai cấu trúc, thiếu trường bắt buộc, có mã tin sai định dạng hoặc trùng mã sẽ bị bỏ qua. Ảnh trong JSON phải có đường dẫn `/images/<id>/...`, trỏ tới file tồn tại trong `public/images/<id>/` và có văn bản `alt`.
+
 ## Ý nghĩa trường dữ liệu
 
 - `id`: mã duy nhất, chữ thường không dấu, dùng làm tên thư mục ảnh.
@@ -44,13 +46,18 @@ Mỗi bất động sản có một JSON trong `data/properties/`. Ảnh dùng �
 - `land_details` / `house_details`: thông số có liên quan, chỉ điền dữ kiện đã xác minh. `legal_summary` ở cấp tin chỉ dùng thông tin pháp lý ngắn gọn, có căn cứ và được phép công khai; không ghi số giấy chứng nhận, thông tin chủ sở hữu hoặc lịch sử giao dịch.
 - `images`: danh sách ảnh đã duyệt, mỗi ảnh có `src`, `alt` và cờ `cover`. Không đưa giấy tờ pháp lý hoặc bản đồ nội bộ vào đây.
 
-## Cách thay dữ liệu mẫu bằng thông tin thật
+## Cách tạo tin thật
 
-1. Sao lưu bản JSON mẫu, rồi đổi `id` thành mã tin mới không dấu và duy nhất.
-2. Thay toàn bộ tiêu đề, giá, diện tích, khu vực, mô tả và thông số giả bằng dữ kiện được kiểm chứng. Chưa biết hoặc chưa được phép công khai thì để `null`/mảng rỗng hoặc giữ `status: "draft"`; không đoán.
-3. Chỉ sau khi nội dung được duyệt, đặt `is_sample` thành `false` và đổi `status` sang `available`, `reserved` hoặc `sold`.
+1. Tạo file mới bằng cách sao chép JSON mẫu phù hợp, không sửa tin mẫu để biến nó thành tin thật. Ví dụ trong PowerShell:
+
+   ```powershell
+   Copy-Item data/properties/nha-mau-001.json data/properties/nha-001.json
+   ```
+
+2. Thay **toàn bộ** dữ liệu giả trong file mới bằng thông tin đã kiểm chứng và được phép công khai: mã tin duy nhất, tiêu đề, loại, trạng thái, giá VND hoặc `null`, diện tích thửa, khu vực công khai, mô tả, điểm nổi bật và chi tiết đúng loại tài sản. Không giữ lại dữ liệu minh họa. Khi chưa xác minh hoặc chưa được phép công khai, để `status: "draft"` và không đoán.
+3. Chỉ sau khi kiểm chứng nội dung và quyền công khai, đặt `is_sample` thành `false` và `status` thành `available`, `reserved` hoặc `sold`. Giữ nguyên đủ các trường theo cấu trúc mẫu; diện tích thửa phải là số dương, khu vực và mô tả không được để trống.
 4. Chọn ảnh quảng cáo được phép sử dụng. Kiểm tra ảnh không chứa người/biển số/địa chỉ/giấy tờ không cần thiết, chữ tọa độ dán trên ảnh hoặc metadata định vị (EXIF). Xóa metadata định vị và che/cắt thông tin nhạy cảm trước khi đưa ảnh đã duyệt vào `public/images/<id>/`.
-5. Thêm đường dẫn ảnh tương ứng vào JSON và viết `alt` mô tả nội dung ảnh. Đặt `cover: true` cho duy nhất ảnh bìa nếu có.
-6. Đọc lại JSON và xem thử trên website trước khi công khai. Không đưa thư mục `docs/data-samples/` vào Git, Docker build context hoặc thư mục public.
+5. Thêm đường dẫn ảnh `/images/<id>/<tên-ảnh>` và `alt` mô tả nội dung. Đặt `cover: true` cho duy nhất ảnh bìa nếu có. Không thêm URL bên ngoài hoặc ảnh từ thư mục tư liệu nội bộ.
+6. Đọc lại JSON, kiểm tra ảnh và xem thử tin trên website trước khi công khai. Dữ liệu sai hoặc trùng mã sẽ bị bỏ qua; website hiển thị thông báo kiểm tra dữ liệu. Không đưa thư mục `docs/data-samples/` vào Git, Docker build context hoặc thư mục public.
 
 Các giá trị trong JSON mẫu đều là số liệu minh họa, không mô tả tài sản có thật và không dùng để định giá.

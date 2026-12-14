@@ -1,8 +1,14 @@
 const propertyList = document.querySelector("#property-list");
 const propertyDetail = document.querySelector("#property-detail");
 const pageMessage = document.querySelector("#page-message");
+const listingControls = document.querySelector("#listing-controls");
+const searchInput = document.querySelector("#property-search");
+const typeFilter = document.querySelector("#property-type");
+const statusFilter = document.querySelector("#property-status");
 const form = document.querySelector("#contact-form");
 const formMessage = document.querySelector("#form-message");
+let allProperties = [];
+let dataWarning = "";
 
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
@@ -14,6 +20,12 @@ function makeElement(tag, className, text) {
 function formatPrice(price) {
   if (price === null || price === undefined) return "Liên lạc để biết giá";
   return new Intl.NumberFormat("vi-VN").format(price) + " đ";
+}
+
+function statusLabel(status) {
+  if (status === "sold") return "Đã bán";
+  if (status === "reserved") return "Đang giữ chỗ";
+  return "Còn bán";
 }
 
 function makeImage(image) {
@@ -40,6 +52,7 @@ function renderCard(property) {
   const copy = makeElement("div", "card-copy");
   copy.append(makeElement("h2", "", property.title));
   copy.append(makeElement("p", "card-meta", property.type === "land" ? "Đất" : "Nhà"));
+  copy.append(makeElement("p", "status-badge", statusLabel(property.status)));
   copy.append(makeElement("p", "property-location", property.location.public_label));
   copy.append(makeElement("p", "price", formatPrice(property.price_vnd)));
   link.append(copy);
@@ -64,13 +77,12 @@ function renderDetail(property) {
   copy.append(makeElement("p", "eyebrow", property.type === "land" ? "ĐẤT" : "NHÀ"));
   copy.append(makeElement("h1", "", property.title));
   copy.append(makeElement("p", "property-location", property.location.public_label));
+  copy.append(makeElement("p", "status-badge", statusLabel(property.status)));
 
   const facts = [];
   if (property.land_area_m2 !== null && property.land_area_m2 !== undefined) {
     facts.push(`Diện tích đất: ${property.land_area_m2} m²`);
   }
-  if (property.status === "sold") facts.push("Trạng thái: Đã bán");
-  if (property.status === "reserved") facts.push("Trạng thái: Đang giữ chỗ");
   copy.append(makeElement("p", "card-meta", facts.join(" · ")));
   copy.append(makeElement("p", "price", formatPrice(property.price_vnd)));
   copy.append(makeElement("p", "", property.description));
@@ -116,36 +128,66 @@ function renderDetail(property) {
 async function loadProperties() {
   const response = await fetch("/api/properties");
   if (!response.ok) throw new Error("Không tải được danh sách bất động sản.");
-  return response.json();
+  dataWarning = response.headers.get("x-property-data-warning") === "true"
+    ? "Một số tin bị bỏ qua do dữ liệu sai hoặc trùng mã; vui lòng kiểm tra các JSON."
+    : "";
+  const properties = await response.json();
+  if (!Array.isArray(properties)) throw new Error("Danh sách tin không hợp lệ.");
+  return properties;
+}
+
+function renderListing() {
+  const query = searchInput.value.trim().toLocaleLowerCase("vi");
+  const type = typeFilter.value;
+  const status = statusFilter.value;
+  const matchingProperties = allProperties.filter((property) => {
+    const searchableText = `${property.title} ${property.location.public_label}`.toLocaleLowerCase("vi");
+    return (!query || searchableText.includes(query))
+      && (!type || property.type === type)
+      && (!status || property.status === status);
+  });
+
+  propertyList.replaceChildren();
+  matchingProperties.forEach((property) => propertyList.append(renderCard(property)));
+  const resultMessage = allProperties.length === 0
+    ? "Chưa có tin được công khai. Hãy thêm JSON bằng dữ liệu đã xác minh."
+    : matchingProperties.length === 0
+      ? "Không tìm thấy tin phù hợp với tiêu chí đã chọn."
+      : "";
+  pageMessage.textContent = [dataWarning, resultMessage].filter(Boolean).join(" ");
 }
 
 async function renderPage() {
   try {
-    const properties = await loadProperties();
+    allProperties = await loadProperties();
     const propertyId = new URLSearchParams(window.location.search).get("id");
 
     if (propertyId) {
       const propertyResponse = await fetch(`/api/properties/${encodeURIComponent(propertyId)}`);
       if (!propertyResponse.ok) {
-        pageMessage.textContent = "Không tìm thấy tin này hoặc tin chưa được công khai.";
+        pageMessage.textContent = [
+          dataWarning,
+          "Không tìm thấy tin này hoặc tin chưa được công khai.",
+        ].filter(Boolean).join(" ");
+        listingControls.hidden = true;
         return;
       }
+      pageMessage.textContent = dataWarning;
       renderDetail(await propertyResponse.json());
       propertyList.hidden = true;
+      listingControls.hidden = true;
       return;
     }
 
-    propertyList.replaceChildren();
-    if (properties.length === 0) {
-      pageMessage.textContent = "Chưa có tin được công khai. Hãy cập nhật JSON bằng dữ liệu đã xác minh.";
-      return;
-    }
-
-    properties.forEach((property) => propertyList.append(renderCard(property)));
+    renderListing();
   } catch {
-    pageMessage.textContent = "Không tải được nội dung. Vui lòng thử tải lại trang.";
+    pageMessage.textContent = "Không tải được nội dung do dữ liệu hoặc kết nối không hợp lệ. Vui lòng kiểm tra JSON và thử tải lại trang.";
   }
 }
+
+searchInput.addEventListener("input", renderListing);
+typeFilter.addEventListener("change", renderListing);
+statusFilter.addEventListener("change", renderListing);
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
