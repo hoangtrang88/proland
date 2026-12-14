@@ -8,7 +8,7 @@
 - Mẫu đất có ảnh hiện trạng, sơ đồ thửa, ảnh chụp ứng dụng bản đồ/đường đi, ghi chú lân cận và ảnh tài liệu pháp lý có thông tin lịch sử thế chấp. Các nguồn này có thể lộ vị trí chính xác, thông tin của bên thứ ba hoặc nội dung pháp lý/tài chính.
 - Ghi chú bản đồ còn có đường dẫn vị trí và khoảng cách tới một địa điểm. Những dữ kiện vị trí/khoảng cách cần được chủ sở hữu xác nhận và cho phép công khai trước khi dùng trong tin đăng.
 
-Kết luận: chỉ trích xuất các dữ kiện cần thiết sau khi đối chiếu và được phép công khai. Không đưa ảnh giấy chứng nhận, giấy tờ cá nhân, sơ đồ thửa có thể nhận diện chính xác, lịch sử vay/thế chấp, ghi chú riêng, URL ghim vị trí hoặc nội dung chưa xác minh lên website. Hai JSON bên dưới dùng dữ liệu hư cấu hoàn toàn, không chép số liệu từ nguồn.
+Kết luận: chỉ trích xuất các dữ kiện cần thiết sau khi đối chiếu và được phép công khai. Không đưa ảnh giấy chứng nhận, giấy tờ cá nhân, sơ đồ thửa có thể nhận diện chính xác, lịch sử vay/thế chấp, ghi chú riêng, URL ghim vị trí hoặc nội dung chưa xác minh lên website. Mẫu trong `data/examples/` dùng dữ liệu hư cấu, không chép số liệu từ nguồn.
 
 Thư mục `docs/data-samples/` đã được thêm vào `.gitignore` để hạn chế vô tình đưa tư liệu nguồn lên GitHub. Giữ bản gốc ở nơi an toàn; `.gitignore` không thay thế sao lưu hay kiểm soát quyền truy cập.
 
@@ -17,19 +17,19 @@ Thư mục `docs/data-samples/` đã được thêm vào `.gitignore` để hạ
 ```text
 data/
   README.md
+  examples/
+    land-property.example.json
   properties/
-    dat-mau-001.json
-    nha-mau-001.json
+    <id>.json
 public/
   images/
     README.md
-    dat-mau-001/   # Tạo khi có ảnh đất đã duyệt
-    nha-mau-001/   # Tạo khi có ảnh nhà đã duyệt
+    <id>/          # Tạo khi có ảnh đã duyệt
 docs/
   data-samples/    # Tư liệu nguồn nội bộ, không đưa vào website/Git
 ```
 
-Mỗi bất động sản có một JSON trong `data/properties/`. Ảnh dùng đường dẫn web như `/images/dat-mau-001/cover.webp`, không dùng đường dẫn ổ đĩa Windows. `images` được để rỗng trong JSON mẫu để tránh ảnh chưa duyệt bị đăng nhầm.
+Mỗi bất động sản có một JSON trong `data/properties/`. Ảnh dùng đường dẫn web như `/images/<id>/cover.webp`, không dùng đường dẫn ổ đĩa Windows. `images` được để rỗng trong mẫu để tránh ảnh chưa duyệt bị đăng nhầm.
 
 Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc dữ liệu từ `docs/data-samples/`. JSON sai cấu trúc, thiếu trường bắt buộc, có mã tin sai định dạng hoặc trùng mã sẽ bị bỏ qua. Ảnh trong JSON phải có đường dẫn `/images/<id>/...`, trỏ tới file tồn tại trong `public/images/<id>/` và có văn bản `alt`.
 
@@ -48,12 +48,18 @@ Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc 
 - `legal_summary`: thông tin pháp lý ngắn gọn, có căn cứ và được phép công khai; không ghi số giấy chứng nhận, thông tin chủ sở hữu hoặc lịch sử giao dịch.
 - `images`: danh sách ảnh đã duyệt, mỗi ảnh có `src`, `alt` và cờ `cover`. Không đưa giấy tờ pháp lý hoặc bản đồ nội bộ vào đây.
 
+## Mẫu cấu trúc đất
+
+`examples/land-property.example.json` là mẫu hư cấu để tham khảo cấu trúc. Website chỉ quét `data/properties/`, Docker cũng loại `data/examples/` khỏi build context; mẫu này không được đọc hoặc công khai.
+
+Các trường `map_url`, `legal_summary` và `images` để `null`/mảng rỗng có chủ ý. Không tạo URL bản đồ, thông tin pháp lý hoặc ảnh giả để lấp chỗ trống. Chỉ thêm chúng khi đã xác minh và được phép công khai.
+
 ## Cách tạo tin thật
 
-1. Tạo file mới bằng cách sao chép JSON mẫu phù hợp, không sửa tin mẫu để biến nó thành tin thật. Ví dụ trong PowerShell:
+1. Tạo file mới bằng cách sao chép mẫu phù hợp, không sửa file ví dụ hoặc tin nháp để biến chúng thành tin thật. Ví dụ trong PowerShell:
 
    ```powershell
-   Copy-Item data/properties/nha-mau-001.json data/properties/nha-001.json
+   Copy-Item data/examples/land-property.example.json data/properties/dat-moi-001.json
    ```
 
 2. Thay **toàn bộ** dữ liệu giả trong file mới bằng thông tin đã kiểm chứng và được phép công khai: mã tin duy nhất, tiêu đề, loại, trạng thái, giá VND hoặc `null`, diện tích thửa, khu vực công khai, mô tả, điểm nổi bật và chi tiết đúng loại tài sản. Với đất, có thể ghi hướng, mặt tiền, đường vào, diện tích đất ở và tiện ích lân cận cùng khoảng cách đã kiểm chứng. Không giữ lại dữ liệu minh họa. Khi chưa xác minh hoặc chưa được phép công khai, để `status: "draft"` và không đoán.
