@@ -16,7 +16,6 @@
 }
 
 body {
-  min-width: 320px;
   margin: 0;
 }
 
@@ -121,10 +120,19 @@ h1 {
   box-shadow: 0 8px 26px rgb(23 35 29 / 5%);
 }
 
-.property-card a {
+.property-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.property-card > a {
   display: block;
   height: 100%;
   text-decoration: none;
+}
+
+.property-card > a {
+  flex: 1;
 }
 
 .property-card a:hover h2,
@@ -161,6 +169,34 @@ h1 {
 .card-meta,
 .property-location {
   color: #64736a;
+}
+
+.seller-contacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 20px 20px;
+}
+
+.detail-copy .seller-contacts {
+  padding: 16px 0 0;
+  border-top: 1px solid #e1e8e1;
+}
+
+.seller-contact-link {
+  display: inline-flex;
+  padding: 8px 11px;
+  border: 1px solid #c8d9cb;
+  border-radius: 8px;
+  color: #176b48;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.seller-contact-link:hover {
+  background: #eaf2eb;
 }
 
 .status-badge {
@@ -241,6 +277,31 @@ h1 {
   color: #58665d;
 }
 
+.direct-contact {
+  margin-top: 28px;
+}
+
+.direct-contact h3 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+}
+
+.direct-contact > p {
+  color: #58665d;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.direct-contact-channel-list {
+  padding: 0;
+}
+
+.seller-contact-link.is-unconfigured {
+  border-style: dashed;
+  color: #64736a;
+  cursor: not-allowed;
+}
+
 form {
   display: grid;
   gap: 14px;
@@ -298,6 +359,14 @@ button:disabled {
   min-height: 1.4em;
   margin: 0;
   color: #843d25;
+}
+
+.form-message[data-state="success"] {
+  color: #176b48;
+}
+
+.form-message[data-state="sending"] {
+  color: #58665d;
 }
 
 footer {

@@ -1,3 +1,9 @@
+import {
+  createContactSubmitHandler,
+  facebookMessengerHref,
+  renderContactChannels,
+} from "./contact-ui.mjs";
+
 const propertyList = document.querySelector("#property-list");
 const propertyDetail = document.querySelector("#property-detail");
 const pageMessage = document.querySelector("#page-message");
@@ -7,6 +13,8 @@ const typeFilter = document.querySelector("#property-type");
 const statusFilter = document.querySelector("#property-status");
 const form = document.querySelector("#contact-form");
 const formMessage = document.querySelector("#form-message");
+const directContactLinks = document.querySelector("#direct-contact-links");
+const directContactMessage = document.querySelector("#direct-contact-message");
 const pageIntro = document.querySelector(".intro");
 let allProperties = [];
 let dataWarning = "";
@@ -38,6 +46,37 @@ function makeImage(image) {
   return element;
 }
 
+function renderSellerContacts(property) {
+  const contacts = property.seller_contact;
+  if (!contacts) return null;
+
+  const channels = [
+    ["phone", "Điện thoại", (value) => `tel:${value.replace(/[^\d+]/g, "")}`],
+    ["zalo", "Zalo", (value) => `https://zalo.me/${value.replace(/\D/g, "")}`],
+    ["viber", "Viber", (value) => `viber://chat?number=${encodeURIComponent(value.trim())}`],
+    ["whatsapp", "WhatsApp", (value) => `https://wa.me/${value.replace(/\D/g, "")}`],
+    ["facebook_messenger", "Facebook Messenger", facebookMessengerHref],
+  ];
+  const links = makeElement("div", "seller-contacts");
+  links.setAttribute("aria-label", "Liên lạc trực tiếp với người bán");
+
+  for (const [key, label, createHref] of channels) {
+    const value = contacts[key];
+    if (typeof value !== "string" || !value.trim()) continue;
+    const href = createHref(value);
+    if (!href) continue;
+    const link = makeElement("a", "seller-contact-link", `${label}: ${value}`);
+    link.href = href;
+    if (link.href.startsWith("https:")) {
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    }
+    links.append(link);
+  }
+
+  return links.childElementCount > 0 ? links : null;
+}
+
 function renderCard(property) {
   const card = makeElement("article", "property-card");
   const link = makeElement("a");
@@ -58,6 +97,8 @@ function renderCard(property) {
   copy.append(makeElement("p", "price", formatPrice(property.price_vnd)));
   link.append(copy);
   card.append(link);
+  const sellerContacts = renderSellerContacts(property);
+  if (sellerContacts) card.append(sellerContacts);
   return card;
 }
 
@@ -149,6 +190,9 @@ function renderDetail(property) {
     copy.append(list);
   }
 
+  const sellerContacts = renderSellerContacts(property);
+  if (sellerContacts) copy.append(sellerContacts);
+
   card.append(copy);
   propertyDetail.append(card);
 }
@@ -219,34 +263,27 @@ searchInput.addEventListener("input", renderListing);
 typeFilter.addEventListener("change", renderListing);
 statusFilter.addEventListener("change", renderListing);
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const submitButton = form.querySelector("button[type=submit]");
-  const formData = new FormData(form);
-  const payload = {
-    name: formData.get("name") || null,
-    contact_method: formData.get("contact_method"),
-    contact_value: formData.get("contact_value"),
-    message: formData.get("message"),
-    consent: formData.get("consent") === "on",
-  };
+form.addEventListener("submit", createContactSubmitHandler({
+  form,
+  formMessage,
+  getPropertyId: () => new URLSearchParams(window.location.search).get("id"),
+  request: (payload) => fetch("/api/contact", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }),
+}));
 
-  submitButton.disabled = true;
-  formMessage.textContent = "Đang gửi...";
-
+async function loadContactChannels() {
   try {
-    const response = await fetch("/api/contact", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const result = await response.json();
-    formMessage.textContent = result.message || "Chưa thể gửi yêu cầu.";
+    const response = await fetch("/contact-links.json");
+    if (!response.ok) throw new Error("Contact channel configuration is unavailable.");
+    directContactLinks.replaceChildren(renderContactChannels(await response.json(), document));
   } catch {
-    formMessage.textContent = "Không kết nối được. Chưa có xác nhận rằng yêu cầu đã được lưu.";
-  } finally {
-    submitButton.disabled = false;
+    directContactLinks.replaceChildren(renderContactChannels({}, document));
+    directContactMessage.textContent = "Không tải được cấu hình các kênh liên lạc trực tiếp.";
   }
-});
+}
 
 renderPage();
+loadContactChannels();

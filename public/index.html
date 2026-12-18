@@ -6,7 +6,7 @@
     <meta name="description" content="Thông tin nhà và đất đang được giới thiệu.">
     <title>ProLand - Nhà và đất</title>
     <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
+    <script type="module" src="/app.js"></script>
   </head>
   <body>
     <header class="site-header">
@@ -52,7 +52,13 @@
         <div>
           <p class="eyebrow">LIÊN LẠC</p>
           <h2>Để lại thông tin quan tâm</h2>
-          <p>Biểu mẫu đang ở chế độ khung; chưa kết nối nơi lưu thông tin.</p>
+          <p>Thông tin chỉ được lưu để xử lý yêu cầu liên lạc. Vui lòng chỉ cung cấp dữ liệu cần thiết.</p>
+          <div class="direct-contact">
+            <h3>Các kênh liên lạc trực tiếp</h3>
+            <p>Mở ứng dụng chat chỉ đưa bạn sang nền tảng đó; nội dung hội thoại không tự động vào PostgreSQL. Biểu mẫu trên website mới là kênh được lưu vào cơ sở dữ liệu.</p>
+            <div id="direct-contact-links" class="direct-contact-links" aria-label="Các kênh liên lạc trực tiếp"></div>
+            <p id="direct-contact-message" class="form-message" role="status" aria-live="polite"></p>
+          </div>
         </div>
         <form id="contact-form">
           <label>
@@ -78,10 +84,10 @@
           </label>
           <label class="consent">
             <input name="consent" type="checkbox" required>
-            Tôi đồng ý để ProLand liên lạc với tôi về yêu cầu này.
+            <span>Tôi đồng ý để ProLand liên lạc với tôi về yêu cầu này. Xem <a href="/privacy.html">thông báo quyền riêng tư</a>.</span>
           </label>
           <button type="submit">Gửi yêu cầu</button>
-          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+          <p id="form-message" class="form-message" data-state="idle" role="status" aria-live="polite"></p>
         </form>
       </section>
     </main>

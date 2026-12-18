@@ -151,6 +151,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -225,3 +227,9 @@ __marimo__/
 # Local source material may contain property, identity, and location details.
 docs/data-samples/
 docs/data-samples.zip
+secrets/
+*.secret
+*.secrets
+*.key
+*.pem
+*.p12

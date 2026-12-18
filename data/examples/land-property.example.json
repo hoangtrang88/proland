@@ -33,5 +33,12 @@
     ]
   },
   "legal_summary": null,
+  "seller_contact": {
+    "phone": null,
+    "zalo": null,
+    "viber": null,
+    "whatsapp": null,
+    "facebook_messenger": null
+  },
   "images": []
 }

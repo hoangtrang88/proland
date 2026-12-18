@@ -45,6 +45,7 @@ Website chỉ đọc JSON trực tiếp trong `data/properties/`; không đọc 
 - `location.public_label`: khu vực ở mức được phép công khai. `map_url` để `null` cho tới khi chủ sở hữu xác nhận có thể chia sẻ vị trí ghim.
 - `land_details`: ngoài `frontage_m` và `depth_m`, có thể khai báo `road_width_m`, `residential_area_m2`, `orientation` và `nearby_places` (mỗi tiện ích có `name`, `distance_km`). Chỉ ghi số liệu đã xác minh; diện tích đất ở không được lớn hơn tổng diện tích thửa. Đơn giá/m² được giao diện tính từ giá và diện tích, không cần lưu lặp.
 - `house_details`: thông số riêng của nhà, như số tầng, phòng ngủ, phòng tắm và diện tích sàn; chỉ điền dữ kiện đã xác minh.
+- `seller_contact`: thông tin người bán có thể công khai, gồm các kênh tùy chọn `phone`, `zalo`, `viber`, `whatsapp` và `facebook_messenger`. `phone`, `zalo`, `viber` và `whatsapp` nhận số điện thoại; với WhatsApp cần nhập cả mã quốc gia. `facebook_messenger` nhận tên tài khoản. Để `null` hoặc bỏ qua kênh chưa có. Giao diện chỉ hiển thị các kênh có thông tin và tạo liên kết gọi/mở ứng dụng. Không dùng tài khoản giả hoặc thông tin chưa được người bán cho phép công khai.
 - `legal_summary`: thông tin pháp lý ngắn gọn, có căn cứ và được phép công khai; không ghi số giấy chứng nhận, thông tin chủ sở hữu hoặc lịch sử giao dịch.
 - `images`: danh sách ảnh đã duyệt, mỗi ảnh có `src`, `alt` và cờ `cover`. Không đưa giấy tờ pháp lý hoặc bản đồ nội bộ vào đây.
 

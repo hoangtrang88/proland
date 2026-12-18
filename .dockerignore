@@ -1,6 +1,12 @@
 .git
 .env
 .env.*
+secrets
+*.secret
+*.secrets
+*.key
+*.pem
+*.p12
 target
 docs
 plan
